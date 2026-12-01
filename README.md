@@ -1,6 +1,10 @@
 # Clínica Vet — Sistema de Gestão de Clínica Veterinária
 
-Trabalho 2 da disciplina de PHP — UTFPR.
+Trabalhos 1, 2 e 3 da disciplina de PHP — UTFPR.
+
+> **Trabalho 3 (API em Laravel):** está na pasta [`api/`](api/). Instalação, rotas,
+> usuários de teste e testes automatizados em [api/README.md](api/README.md).
+> Decisões técnicas registradas em [DECISOES.md](DECISOES.md).
 
 ## Integrantes
 - Andrey Felipe de Lima  RA 1554760
@@ -38,6 +42,7 @@ docs/           INSTALACAO.md
 | Integrante | Atividades desenvolvidas |
 |---|---|
 | Andrey | Estrutura MVC (Router, Database, Controller base), autenticação com sessão, CRUD de usuários, controle de perfis, tratamento de erros e documentação de instalação. |
+| Andrey (T3) | Projeto Laravel e configuração; migration e model de usuários (perfil, ativo, senha protegida, soft delete); autenticação por token com Sanctum (login, logout, me, expiração e limite de tentativas); padrão de resposta JSON e tratamento global de erros; middleware de perfil; CRUD de usuários com validação; seeders de usuários; testes automatizados; documentação da API. |
 | Davi | **T1:** Validator, layout Bootstrap, CRUD de tutores, CRUD de animais, agendamento de consultas, filtros de listagem e mensagens de feedback.<br>**T2:** entidades OOP de Tutor, Animal e Consulta; repositórios com classe base abstrata; validação extraída dos controllers para classes por entidade; URL transparente nas rotas de tutores, animais e consultas. |
 
 ## Instalação
