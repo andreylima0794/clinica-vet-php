@@ -62,6 +62,21 @@ foi construída do zero, reaproveitando do T2:
 | Testes automatizados da autenticação com `php artisan test` | Somente o cliente HTTP | Garante que login, 401 e 403 continuam funcionando a cada mudança |
 | Seeder com usuário admin de teste | Criar o admin manualmente | A API fica utilizável logo após a instalação |
 | Instalação validada em um clone limpo antes da entrega | Testar só na máquina de desenvolvimento | Confirma que a documentação é suficiente |
+| Testes automatizados com SQLite em memória | Usar o MySQL também nos testes | Os testes rodam rápido e não apagam os dados do banco de desenvolvimento |
+
+## 6. Decisões tomadas durante a implementação
+
+| Decisão | Alternativas | Motivo |
+|---|---|---|
+| Laravel 13 (versão estável atual) | Versões anteriores | Suporte ativo e compatível com o PHP 8.5 do ambiente |
+| Limite de 5 tentativas de login por minuto (resposta 429) | Sem limite | Dificulta ataques de força bruta contra senhas |
+| Rotas de usuários em português (`/api/usuarios`) | `/api/users` | Mesmo padrão das rotas de tutores, animais e consultas |
+| Rota `/api/veterinarios` liberada para qualquer usuário autenticado | Atendente pedir a lista ao admin | O agendamento de consultas precisa saber quais veterinários existem |
+| Admin não pode excluir, inativar nem rebaixar a própria conta | Permitir | Evita que o sistema fique sem nenhum administrador |
+| Inativar ou excluir um usuário revoga todos os tokens dele | Esperar o token expirar | O acesso é cortado imediatamente |
+| Login de usuário inativo responde 403, só depois de a senha conferir | Mesma mensagem de credenciais inválidas | Informa o motivo apenas a quem provou ser o dono da conta |
+| Senha com no mínimo 8 caracteres, contendo letras e números | Apenas tamanho mínimo | Senhas mais difíceis de adivinhar |
+| JSON com acentos sem escape (`JSON_UNESCAPED_UNICODE`) | Padrão do PHP (`ã`) | Respostas legíveis no cliente HTTP e na apresentação |
 
 Novas decisões tomadas durante o desenvolvimento devem ser acrescentadas neste documento,
 no mesmo formato (decisão, alternativas, motivo).
