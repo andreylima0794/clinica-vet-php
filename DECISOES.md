@@ -18,3 +18,12 @@ foi construída do zero, reaproveitando do T2:
 - a estrutura do banco (`schema.sql`), convertida em migrations;
 - as regras de validação de tutor, animal e consulta, convertidas em Form Requests;
 - os perfis de usuário (admin, atendente, veterinario) e os relacionamentos entre entidades.
+
+## 2. Organização do trabalho
+
+| Decisão | Alternativas | Motivo |
+|---|---|---|
+| Andrey: base do projeto, autenticação, usuários, erros e documentação. Davi: tutores, animais, consultas e testes HTTP | Dividir por camada (um faz models, outro controllers) | Cada integrante entrega um conjunto completo e consegue explicá-lo na apresentação |
+| Frentes independentes: formato de resposta combinado antes e rotas do domínio sem autenticação até a integração | Davi aguardar a base do Andrey | Os dois trabalham em paralelo, sem bloqueio |
+| Projeto Laravel na pasta `api/` do mesmo repositório | Repositório novo | T1, T2 e T3 ficam no mesmo histórico, mostrando a evolução |
+| Uma branch por integrante (`Andrey`, `Davi`), integração por pull request na `main` | Todos commitando na `main` | O histórico mostra a contribuição de cada um |
