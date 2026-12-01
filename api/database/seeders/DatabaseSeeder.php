@@ -10,7 +10,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UsuarioSeeder::class,
-            // Seeders de tutores, animais e consultas (frente do Davi) entram aqui.
+            // A ordem importa: animal precisa de tutor; consulta precisa de animal e veterinário.
+            TutorSeeder::class,
+            AnimalSeeder::class,
+            ConsultaSeeder::class,
         ]);
     }
 }
