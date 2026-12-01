@@ -40,3 +40,16 @@ foi construída do zero, reaproveitando do T2:
 | Tratamento global de erros em JSON (401, 403, 404, 422, 500) | Comportamento padrão do Laravel | Evita respostas em HTML e mantém o formato único |
 | Tabela `users` padrão do Laravel, acrescida de `perfil` e `ativo` | Tabela `usuarios` em português | A autenticação do Laravel e o Sanctum esperam a tabela `users` |
 | Relacionamentos Eloquent: Tutor → Animais → Consultas → Veterinário | Consultas SQL manuais | Permite devolver dados relacionados numa única resposta |
+
+## 4. Segurança
+
+| Decisão | Alternativas | Motivo |
+|---|---|---|
+| Autenticação por token com Laravel Sanctum | Sessão, como no T1/T2 | A API é usada por outros sistemas, sem navegador; cada requisição se identifica sozinha pelo cabeçalho `Authorization` |
+| Senha com cast `hashed` e em `$hidden` | Hash manual no controller | A senha nunca é gravada em texto puro nem aparece no JSON |
+| `$fillable` em todos os models | `$guarded = []` | Impede *mass assignment* (ex.: enviar `"perfil":"admin"` na requisição) |
+| Sem rota `/register` pública; apenas admin cria usuários | Cadastro aberto | Numa clínica, quem concede acesso é o administrador |
+| Middleware de perfil, respondendo 403 a quem não é admin | Verificação dentro de cada controller | A regra fica em um único lugar |
+| Tokens com validade e revogados no logout | Token sem expiração | Limita o dano caso um token vaze |
+| Mensagem genérica "Credenciais inválidas" no login | Informar se o erro foi no e-mail ou na senha | Não revela quais e-mails estão cadastrados |
+| SoftDeletes em usuários | Exclusão definitiva | Veterinário com consultas não pode sumir do histórico |
