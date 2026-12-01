@@ -95,4 +95,15 @@ class AuthTest extends TestCase
 
         $this->withToken($token)->getJson('/api/me')->assertStatus(401);
     }
+
+    public function test_login_bloqueia_apos_5_tentativas_por_minuto(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', ['email' => 'x@clinica.test', 'password' => 'errada'])->assertStatus(401);
+        }
+
+        $this->postJson('/api/login', ['email' => 'x@clinica.test', 'password' => 'errada'])
+            ->assertStatus(429)
+            ->assertJsonPath('status', 'error');
+    }
 }

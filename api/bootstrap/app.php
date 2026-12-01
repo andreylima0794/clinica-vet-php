@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -45,7 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 'status' => 'error',
                 'message' => $mensagem,
                 'errors' => $errors,
-            ], $codigo);
+            ], $codigo, [], JSON_UNESCAPED_UNICODE);
 
             return match (true) {
                 $e instanceof ValidationException => $erro('Dados inválidos.', 422, $e->errors()),
@@ -55,7 +56,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof ModelNotFoundException,
                 $e instanceof NotFoundHttpException => $erro('Recurso não encontrado.', 404),
                 $e instanceof MethodNotAllowedHttpException => $erro('Método HTTP não permitido nesta rota.', 405),
-                $e instanceof HttpExceptionInterface => $erro($e->getMessage() ?: 'Erro na requisição.', $e->getStatusCode()),
+                $e instanceof ThrottleRequestsException => $erro('Muitas tentativas. Aguarde um minuto e tente novamente.', 429),
+                $e instanceof HttpExceptionInterface =>$erro($e->getMessage() ?: 'Erro na requisição.', $e->getStatusCode()),
                 // Erro inesperado: registra no log, mas não expõe detalhes do código.
                 default => $erro('Erro interno do servidor.', 500),
             };

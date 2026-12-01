@@ -18,7 +18,7 @@ trait ApiResponse
             'status' => 'success',
             'message' => $message,
             'data' => $data,
-        ], $code);
+        ], $code, [], JSON_UNESCAPED_UNICODE);
     }
 
     protected function error(string $message, int $code = 400, mixed $errors = null): JsonResponse
@@ -27,6 +27,6 @@ trait ApiResponse
             'status' => 'error',
             'message' => $message,
             'errors' => $errors,
-        ], $code);
+        ], $code, [], JSON_UNESCAPED_UNICODE);
     }
 }
