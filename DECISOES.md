@@ -53,3 +53,15 @@ foi construída do zero, reaproveitando do T2:
 | Tokens com validade e revogados no logout | Token sem expiração | Limita o dano caso um token vaze |
 | Mensagem genérica "Credenciais inválidas" no login | Informar se o erro foi no e-mail ou na senha | Não revela quais e-mails estão cadastrados |
 | SoftDeletes em usuários | Exclusão definitiva | Veterinário com consultas não pode sumir do histórico |
+
+## 5. Testes, entrega e registro contínuo
+
+| Decisão | Alternativas | Motivo |
+|---|---|---|
+| Coleção de testes no Insomnia, exportada em `api/tests-http/` | Apenas testes manuais | Exigência do enunciado; qualquer pessoa importa e reproduz os testes |
+| Testes automatizados da autenticação com `php artisan test` | Somente o cliente HTTP | Garante que login, 401 e 403 continuam funcionando a cada mudança |
+| Seeder com usuário admin de teste | Criar o admin manualmente | A API fica utilizável logo após a instalação |
+| Instalação validada em um clone limpo antes da entrega | Testar só na máquina de desenvolvimento | Confirma que a documentação é suficiente |
+
+Novas decisões tomadas durante o desenvolvimento devem ser acrescentadas neste documento,
+no mesmo formato (decisão, alternativas, motivo).
