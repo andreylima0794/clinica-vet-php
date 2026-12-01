@@ -23,6 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // API não tem tela de login: visitante sem token recebe 401, não redirecionamento.
         $middleware->redirectGuestsTo(fn () => null);
+
+        // Uso nas rotas: ->middleware('perfil:admin')
+        $middleware->alias([
+            'perfil' => \App\Http\Middleware\VerificaPerfil::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Toda rota /api/* responde em JSON, nunca em HTML.
