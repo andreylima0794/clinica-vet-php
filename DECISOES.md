@@ -27,3 +27,16 @@ foi construída do zero, reaproveitando do T2:
 | Frentes independentes: formato de resposta combinado antes e rotas do domínio sem autenticação até a integração | Davi aguardar a base do Andrey | Os dois trabalham em paralelo, sem bloqueio |
 | Projeto Laravel na pasta `api/` do mesmo repositório | Repositório novo | T1, T2 e T3 ficam no mesmo histórico, mostrando a evolução |
 | Uma branch por integrante (`Andrey`, `Davi`), integração por pull request na `main` | Todos commitando na `main` | O histórico mostra a contribuição de cada um |
+
+## 3. Arquitetura
+
+| Decisão | Alternativas | Motivo |
+|---|---|---|
+| MySQL, banco `clinica_vet_api` | SQLite (padrão do Laravel) | Coerência com T1/T2 e sem misturar dados com o T2 |
+| Migrations no lugar do `schema.sql` | Importar SQL manualmente | Exigência do enunciado; banco criado com um comando |
+| Rotas apenas em `routes/api.php`, com `apiResource` | Rotas escritas uma a uma | Gera as rotas de GET, POST, PUT e DELETE de forma padronizada |
+| Validação com Form Requests | `$request->validate()` dentro do controller | Controller mais limpo; continua a ideia dos Validators por entidade do T2 |
+| Resposta padrão `status`, `message`, `data`/`errors` (trait `ApiResponse`) | Cada controller responde de um jeito | Quem consome a API sempre sabe onde estão os dados e os erros |
+| Tratamento global de erros em JSON (401, 403, 404, 422, 500) | Comportamento padrão do Laravel | Evita respostas em HTML e mantém o formato único |
+| Tabela `users` padrão do Laravel, acrescida de `perfil` e `ativo` | Tabela `usuarios` em português | A autenticação do Laravel e o Sanctum esperam a tabela `users` |
+| Relacionamentos Eloquent: Tutor → Animais → Consultas → Veterinário | Consultas SQL manuais | Permite devolver dados relacionados numa única resposta |
