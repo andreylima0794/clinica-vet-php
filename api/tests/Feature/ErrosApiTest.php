@@ -18,7 +18,7 @@ class ErrosApiTest extends TestCase
 
     public function test_rota_protegida_sem_token_retorna_401_em_json(): void
     {
-        $this->get('/api/user')
+        $this->get('/api/me')
             ->assertStatus(401)
             ->assertJson(['status' => 'error'])
             ->assertHeader('Content-Type', 'application/json');
@@ -26,7 +26,7 @@ class ErrosApiTest extends TestCase
 
     public function test_metodo_nao_permitido_retorna_405_em_json(): void
     {
-        $this->deleteJson('/api/user')
+        $this->deleteJson('/api/me')
             ->assertStatus(405)
             ->assertJson(['status' => 'error']);
     }
