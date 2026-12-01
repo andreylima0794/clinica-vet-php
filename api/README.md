@@ -1,58 +1,140 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Clínica Vet — API (Trabalho 3)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST em Laravel 13 para que sistemas de terceiros se conectem à Clínica Vet.
+Todas as respostas são em JSON e as rotas (exceto o login) exigem token de acesso
+gerado pelo Laravel Sanctum.
 
-## About Laravel
+## Requisitos
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 ou superior, com as extensões `pdo_mysql`, `mbstring`, `openssl` e `sqlite3` (esta última só para os testes automatizados)
+- Composer 2
+- MySQL 8 (ou MariaDB 10.6+)
+- Um cliente HTTP: Insomnia, Postman ou Thunder Client
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalação
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/andreylima0794/clinica-vet-php.git
+cd clinica-vet-php/api
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Crie o banco no MySQL:
 
-## Contributing
+```sql
+CREATE DATABASE clinica_vet_api CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Ajuste no `.env` o usuário e a senha do MySQL (`DB_USERNAME` e `DB_PASSWORD`) e rode:
 
-## Code of Conduct
+```bash
+php artisan migrate --seed
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+A API fica disponível em `http://localhost:8000/api`.
 
-## Security Vulnerabilities
+### Configurações do `.env`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Variável | Para que serve | Padrão |
+|---|---|---|
+| `DB_DATABASE` | Nome do banco | `clinica_vet_api` |
+| `DB_USERNAME` / `DB_PASSWORD` | Acesso ao MySQL | `root` / vazio |
+| `SANCTUM_EXPIRATION` | Validade do token, em minutos | `480` (8 horas) |
 
-## License
+## Usuários de teste
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Criados pelo `php artisan migrate --seed`. A senha de todos é `senha1234`.
+
+| E-mail | Perfil |
+|---|---|
+| `admin@clinica.test` | admin |
+| `atendente@clinica.test` | atendente |
+| `vet@clinica.test` | veterinario |
+| `vet2@clinica.test` | veterinario |
+
+## Como autenticar
+
+1. Faça `POST /api/login` com e-mail e senha:
+   ```json
+   { "email": "admin@clinica.test", "password": "senha1234" }
+   ```
+2. Copie o `token` da resposta.
+3. Envie em todas as outras requisições os cabeçalhos:
+   ```
+   Authorization: Bearer <token>
+   Accept: application/json
+   ```
+
+## Padrão de resposta
+
+```json
+{ "status": "success", "message": "Usuário criado com sucesso.", "data": { } }
+{ "status": "error", "message": "Dados inválidos.", "errors": { "email": ["Este e-mail já está cadastrado."] } }
+```
+
+| Código | Quando |
+|---|---|
+| 200 / 201 | Sucesso / registro criado |
+| 401 | Sem token, token inválido/expirado ou credenciais inválidas |
+| 403 | Autenticado, mas sem permissão (perfil) ou usuário inativo |
+| 404 | Registro ou rota inexistente |
+| 422 | Dados inválidos |
+| 429 | Mais de 5 tentativas de login por minuto |
+
+## Rotas
+
+### Autenticação
+
+| Método | Rota | Descrição | Acesso |
+|---|---|---|---|
+| POST | `/api/login` | Gera o token | Público |
+| GET | `/api/me` | Usuário dono do token | Autenticado |
+| POST | `/api/logout` | Revoga o token atual | Autenticado |
+
+### Usuários
+
+| Método | Rota | Descrição | Acesso |
+|---|---|---|---|
+| GET | `/api/usuarios?nome=&perfil=&ativo=` | Lista com filtros | admin |
+| POST | `/api/usuarios` | Cria | admin |
+| GET | `/api/usuarios/{id}` | Mostra um | admin |
+| PUT | `/api/usuarios/{id}` | Atualiza (parcial) | admin |
+| DELETE | `/api/usuarios/{id}` | Remove (exclusão lógica) | admin |
+| GET | `/api/veterinarios` | Veterinários ativos | Autenticado |
+
+Campos de `POST /api/usuarios`: `name`, `email`, `password`, `password_confirmation`,
+`perfil` (`admin`, `atendente` ou `veterinario`) e `ativo` (opcional).
+
+### Tutores, animais e consultas
+
+Em desenvolvimento na frente do Davi (branch `Davi`). As rotas ficarão dentro do grupo
+protegido por token em `routes/api.php`.
+
+## Testes automatizados
+
+Os testes usam SQLite em memória e não alteram o banco MySQL:
+
+```bash
+php artisan test
+```
+
+Cobrem login, logout, token expirado, limite de tentativas, permissões por perfil (401/403),
+validações (422), exclusão lógica e o formato padrão dos erros.
+
+## Estrutura principal
+
+```
+app/Http/Controllers/Api/   AuthController, UsuarioController
+app/Http/Requests/          validações (Form Requests)
+app/Http/Middleware/        VerificaPerfil (perfil:admin)
+app/Models/                 User (+ models do domínio)
+app/Traits/ApiResponse.php  padrão de resposta JSON
+bootstrap/app.php           tratamento global de erros em JSON
+database/migrations/        estrutura do banco
+database/seeders/           usuários de teste
+routes/api.php              rotas da API
+tests/Feature/              testes automatizados
+```
