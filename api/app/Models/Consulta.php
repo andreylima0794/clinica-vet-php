@@ -4,8 +4,10 @@ namespace App\Models;
 
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Consulta de um animal com um veterinário.
@@ -33,6 +35,20 @@ class Consulta extends Model
         return [
             'data_hora' => 'datetime:Y-m-d H:i',
         ];
+    }
+
+    /**
+     * Grava data_hora sempre como "Y-m-d H:i:s". O cast com formato próprio só
+     * muda a saída no JSON; sem isto o valor era salvo do jeito que chegava
+     * ("2027-01-15 14:00") e a busca de horarioOcupado() não o encontrava no SQLite.
+     */
+    protected function dataHora(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => $value === null
+                ? null
+                : Carbon::parse($value)->startOfMinute()->format('Y-m-d H:i:s'),
+        );
     }
 
     /** A consulta pertence a um animal. */
