@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\AnimalController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ConsultaController;
+use App\Http\Controllers\Api\TutorController;
 use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +26,16 @@ Route::middleware('auth:sanctum')->group(function () {
         ->parameters(['usuarios' => 'usuario'])
         ->middleware('perfil:admin');
 
-    // Rotas de tutores, animais e consultas (frente do Davi) entram aqui,
-    // dentro deste grupo, para ficarem protegidas pelo token.
+    // Tutores, animais e consultas: qualquer usuário autenticado.
+    // apiResource gera GET (lista e um), POST, PUT e DELETE de cada recurso.
+    // parameters(): nome do parâmetro na URL no singular em português
+    // (sem isso o Laravel tentaria "tutore" e "animai").
+    Route::apiResource('tutores', TutorController::class)
+        ->parameters(['tutores' => 'tutor']);
+
+    Route::apiResource('animais', AnimalController::class)
+        ->parameters(['animais' => 'animal']);
+
+    Route::apiResource('consultas', ConsultaController::class)
+        ->parameters(['consultas' => 'consulta']);
 });

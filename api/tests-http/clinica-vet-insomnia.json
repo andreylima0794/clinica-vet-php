@@ -1,0 +1,1147 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-01T23:30:00.000Z",
+  "__export_source": "insomnia.desktop.app:v10.3.0",
+  "resources": [
+    {
+      "_id": "wrk_clinica_vet_t3",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Clínica Vet API (T3)",
+      "description": "Testes da API da Clínica Vet: tutores, animais e consultas.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_clinica_base",
+      "_type": "environment",
+      "parentId": "wrk_clinica_vet_t3",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8000/api",
+        "token": "{% response 'body', 'req_login', 'b64::JC5kYXRhLnRva2Vu::46b', 'when-expired', 60 %}"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "token"
+        ]
+      },
+      "isPrivate": false,
+      "metaSortKey": 1
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_clinica_vet_t3",
+      "name": "0. Autenticação",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "01. Login (gera o token)",
+      "description": "Esperado: 200 com `data.token`",
+      "method": "POST",
+      "url": "{{ _.base_url }}/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"atendente@clinica.test\",\n  \"password\": \"senha1234\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 2,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_sem_token",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "02. Listar tutores SEM token",
+      "description": "Esperado: 401 Não autenticado",
+      "method": "GET",
+      "url": "{{ _.base_url }}/tutores",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 3,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "fld_tutores",
+      "_type": "request_group",
+      "parentId": "wrk_clinica_vet_t3",
+      "name": "1. Tutores",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_t_listar",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "01. Listar tutores",
+      "description": "Esperado: 200, 4 tutores com `animais_count`",
+      "method": "GET",
+      "url": "{{ _.base_url }}/tutores",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 5,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_filtrar",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "02. Filtrar por nome",
+      "description": "Esperado: 200, só Maria Oliveira",
+      "method": "GET",
+      "url": "{{ _.base_url }}/tutores?nome=Maria",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 6,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_mostrar",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "03. Mostrar tutor com seus animais",
+      "description": "Esperado: 200, João da Silva com Rex e Mimi",
+      "method": "GET",
+      "url": "{{ _.base_url }}/tutores/1",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 7,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_criar",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "04. Criar tutor (válido)",
+      "description": "Esperado: 201; CPF salvo como `32165498791` e UF `PR`",
+      "method": "POST",
+      "url": "{{ _.base_url }}/tutores",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Ana Souza\",\n  \"cpf\": \"321.654.987-91\",\n  \"telefone\": \"(42) 99876-5432\",\n  \"cep\": \"84015-110\",\n  \"logradouro\": \"Rua Balduíno Taques\",\n  \"numero\": \"300\",\n  \"complemento\": \"Sala 2\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"Ponta Grossa\",\n  \"estado\": \"pr\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 8,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_cpf_inv",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "05. Criar com CPF inválido",
+      "description": "Esperado: 422, `errors.cpf`: CPF inválido.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/tutores",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Ana Souza\",\n  \"cpf\": \"111.111.111-11\",\n  \"telefone\": \"(42) 99876-5432\",\n  \"cep\": \"84015-110\",\n  \"logradouro\": \"Rua Balduíno Taques\",\n  \"numero\": \"300\",\n  \"complemento\": \"Sala 2\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"Ponta Grossa\",\n  \"estado\": \"pr\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 9,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_cpf_rep",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "06. Criar com CPF repetido",
+      "description": "Esperado: 422, `errors.cpf`: já existe tutor com esse CPF",
+      "method": "POST",
+      "url": "{{ _.base_url }}/tutores",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Ana Souza\",\n  \"cpf\": \"529.982.247-25\",\n  \"telefone\": \"(42) 99876-5432\",\n  \"cep\": \"84015-110\",\n  \"logradouro\": \"Rua Balduíno Taques\",\n  \"numero\": \"300\",\n  \"complemento\": \"Sala 2\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"Ponta Grossa\",\n  \"estado\": \"pr\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 10,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_vazio",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "07. Criar sem os campos obrigatórios",
+      "description": "Esperado: 422, erros em nome, cpf, cep, logradouro, numero, bairro, cidade e estado",
+      "method": "POST",
+      "url": "{{ _.base_url }}/tutores",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 11,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_uf",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "08. Criar com UF e CEP inválidos",
+      "description": "Esperado: 422, erros em estado e cep",
+      "method": "POST",
+      "url": "{{ _.base_url }}/tutores",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Ana Souza\",\n  \"cpf\": \"741.852.963-55\",\n  \"telefone\": \"(42) 99876-5432\",\n  \"cep\": \"123\",\n  \"logradouro\": \"Rua Balduíno Taques\",\n  \"numero\": \"300\",\n  \"complemento\": \"Sala 2\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"Ponta Grossa\",\n  \"estado\": \"XX\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 12,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_atualizar",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "09. Atualizar telefone (parcial)",
+      "description": "Esperado: 200, só o telefone muda",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/tutores/1",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"telefone\": \"(42) 98765-4321\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 13,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_del_bloq",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "10. Excluir tutor que tem animais",
+      "description": "Esperado: 409, tutor possui animais",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/tutores/1",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 14,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_del",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "11. Excluir tutor sem animais",
+      "description": "Esperado: 200, Carlos Pereira excluído",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/tutores/3",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 15,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_t_404",
+      "_type": "request",
+      "parentId": "fld_tutores",
+      "name": "12. Mostrar tutor inexistente",
+      "description": "Esperado: 404 Recurso não encontrado.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/tutores/999",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 16,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "fld_animais",
+      "_type": "request_group",
+      "parentId": "wrk_clinica_vet_t3",
+      "name": "2. Animais",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 17
+    },
+    {
+      "_id": "req_a_listar",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "01. Listar animais",
+      "description": "Esperado: 200, 6 animais com o tutor de cada um",
+      "method": "GET",
+      "url": "{{ _.base_url }}/animais",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 18,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_a_filtrar",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "02. Filtrar por espécie",
+      "description": "Esperado: 200, Mimi e Luna",
+      "method": "GET",
+      "url": "{{ _.base_url }}/animais?especie=Gato",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 19,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_a_mostrar",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "03. Mostrar animal com consultas",
+      "description": "Esperado: 200, Thor com tutor e histórico de consultas",
+      "method": "GET",
+      "url": "{{ _.base_url }}/animais/3",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 20,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_a_criar",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "04. Criar animal (válido)",
+      "description": "Esperado: 201, com `idade` calculada",
+      "method": "POST",
+      "url": "{{ _.base_url }}/animais",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tutor_id\": 2,\n  \"nome\": \"Nina\",\n  \"especie\": \"Cachorro\",\n  \"raca\": \"Poodle\",\n  \"data_nascimento\": \"2024-02-10\",\n  \"peso\": 6.4\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 21,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_a_peso",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "05. Criar com peso negativo",
+      "description": "Esperado: 422, `errors.peso`: maior que zero",
+      "method": "POST",
+      "url": "{{ _.base_url }}/animais",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tutor_id\": 2,\n  \"nome\": \"Nina\",\n  \"especie\": \"Cachorro\",\n  \"raca\": \"Poodle\",\n  \"data_nascimento\": \"2024-02-10\",\n  \"peso\": -3\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 22,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_a_nasc",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "06. Criar com nascimento no futuro",
+      "description": "Esperado: 422, `errors.data_nascimento`: não pode ser no futuro",
+      "method": "POST",
+      "url": "{{ _.base_url }}/animais",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tutor_id\": 2,\n  \"nome\": \"Nina\",\n  \"especie\": \"Cachorro\",\n  \"raca\": \"Poodle\",\n  \"data_nascimento\": \"2099-01-01\",\n  \"peso\": 6.4\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 23,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_a_tutor",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "07. Criar com tutor inexistente",
+      "description": "Esperado: 422, `errors.tutor_id`: Tutor não encontrado.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/animais",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tutor_id\": 999,\n  \"nome\": \"Nina\",\n  \"especie\": \"Cachorro\",\n  \"raca\": \"Poodle\",\n  \"data_nascimento\": \"2024-02-10\",\n  \"peso\": 6.4\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 24,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_a_atualizar",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "08. Atualizar peso (parcial)",
+      "description": "Esperado: 200, peso `19.20`",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/animais/1",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"peso\": 19.2\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 25,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_a_del_bloq",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "09. Excluir animal que tem consultas",
+      "description": "Esperado: 409, animal possui consultas",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/animais/3",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 26,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_a_del",
+      "_type": "request",
+      "parentId": "fld_animais",
+      "name": "10. Excluir animal sem consultas",
+      "description": "Esperado: 200, Pipoca excluído",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/animais/4",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 27,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "fld_consultas",
+      "_type": "request_group",
+      "parentId": "wrk_clinica_vet_t3",
+      "name": "3. Consultas",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 28
+    },
+    {
+      "_id": "req_c_listar",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "01. Listar consultas",
+      "description": "Esperado: 200, 6 consultas com animal, tutor e veterinário",
+      "method": "GET",
+      "url": "{{ _.base_url }}/consultas",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 29,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_status",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "02. Filtrar por status",
+      "description": "Esperado: 200, só as agendadas",
+      "method": "GET",
+      "url": "{{ _.base_url }}/consultas?status=agendada",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 30,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_vet",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "03. Filtrar por veterinário e período",
+      "description": "Esperado: 200, consultas do Dr. Carlos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/consultas?veterinario_id=3&data_inicio=2020-01-01&data_fim=2035-12-31",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 31,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_mostrar",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "04. Mostrar consulta",
+      "description": "Esperado: 200",
+      "method": "GET",
+      "url": "{{ _.base_url }}/consultas/1",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 32,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_criar",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "05. Agendar consulta (válida)",
+      "description": "Esperado: 201, status `agendada`",
+      "method": "POST",
+      "url": "{{ _.base_url }}/consultas",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"animal_id\": 1,\n  \"veterinario_id\": 3,\n  \"data_hora\": \"2030-01-10 10:00\",\n  \"observacoes\": \"Consulta de rotina.\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 33,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_dup",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "06. Agendar no MESMO horário e veterinário",
+      "description": "Esperado: 422, `errors.data_hora`: veterinário já tem consulta nesse horário",
+      "method": "POST",
+      "url": "{{ _.base_url }}/consultas",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"animal_id\": 1,\n  \"veterinario_id\": 3,\n  \"data_hora\": \"2030-01-10 10:00\",\n  \"observacoes\": \"Consulta de rotina.\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 34,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_outro_vet",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "07. Mesmo horário com OUTRO veterinário",
+      "description": "Esperado: 201 (sem conflito)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/consultas",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"animal_id\": 1,\n  \"veterinario_id\": 4,\n  \"data_hora\": \"2030-01-10 10:00\",\n  \"observacoes\": \"Consulta de rotina.\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 35,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_passado",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "08. Agendar no passado",
+      "description": "Esperado: 422, agendada não pode ser no passado",
+      "method": "POST",
+      "url": "{{ _.base_url }}/consultas",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"animal_id\": 1,\n  \"veterinario_id\": 3,\n  \"data_hora\": \"2020-01-10 10:00\",\n  \"observacoes\": \"Consulta de rotina.\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 36,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_nao_vet",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "09. Usuário que não é veterinário",
+      "description": "Esperado: 422, `errors.veterinario_id`",
+      "method": "POST",
+      "url": "{{ _.base_url }}/consultas",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"animal_id\": 1,\n  \"veterinario_id\": 2,\n  \"data_hora\": \"2030-01-11 10:00\",\n  \"observacoes\": \"Consulta de rotina.\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 37,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_formato",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "10. Data em formato errado",
+      "description": "Esperado: 422, `errors.data_hora`: use AAAA-MM-DD HH:MM",
+      "method": "POST",
+      "url": "{{ _.base_url }}/consultas",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"animal_id\": 1,\n  \"veterinario_id\": 3,\n  \"data_hora\": \"10/01/2030 10h\",\n  \"observacoes\": \"Consulta de rotina.\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 38,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_realizada",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "11. Marcar como realizada",
+      "description": "Esperado: 200, status `realizada`",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/consultas/1",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"realizada\",\n  \"observacoes\": \"Vacina aplicada.\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 39,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_cancelar",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "12. Cancelar consulta",
+      "description": "Esperado: 200, status `cancelada`",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/consultas/2",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"cancelada\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 40,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_status_inv",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "13. Status inválido",
+      "description": "Esperado: 422, `errors.status`",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/consultas/3",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"adiada\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 41,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_del",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "14. Excluir consulta",
+      "description": "Esperado: 200",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/consultas/6",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 42,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_c_404",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "15. Mostrar consulta inexistente",
+      "description": "Esperado: 404",
+      "method": "GET",
+      "url": "{{ _.base_url }}/consultas/999",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 43,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    }
+  ]
+}
