@@ -81,6 +81,11 @@ foi construída do zero, reaproveitando do T2:
 | Raiz `/` responde em JSON e a view `welcome` foi removida | Manter a página padrão do Laravel | O projeto é somente API: nenhuma rota devolve HTML |
 | Coleção do Insomnia com uma pasta de usuários e sessão, usando um token de admin separado (`token_admin`) | Testar usuários só no PHPUnit | A lista de testes no cliente HTTP passa a cobrir todas as rotas, inclusive `/me`, `/logout` e o 403 por perfil |
 | Validar os filtros das listagens (trait `ValidaFiltros`) | Usar os filtros como chegam na query string | Um filtro enviado como lista (ex.: `?nome[]=a`) causava erro 500; agora responde 422 no formato padrão, com a mensagem do filtro inválido |
+| Front-end do T3 como cópia do site do T2 em `frontend/` | Alterar o site do T2 para usar a API | O T2 já foi entregue e avaliado; a cópia mantém o original intacto e mostra a API sendo usada por um sistema "de terceiros" |
+| No front-end, trocar apenas a camada de dados (repositórios → `ApiClient`) | Reescrever as telas | Os repositórios do T2 já isolavam o acesso ao banco; trocando só essa camada, controllers, views e entidades ficaram praticamente iguais |
+| Validação feita só pela API; o front-end mostra os erros 422 em cada campo | Manter também os Validators do T2 no front-end | Uma única fonte das regras: nada passa sem a validação da API, e as duas não ficam desatualizadas entre si |
+| Token do Sanctum guardado na sessão PHP do front-end | Guardar o token num cookie do navegador | O token nunca chega ao navegador; o usuário só tem o cookie de sessão do front-end |
+| Token expirado ou revogado (401) leva de volta ao login com aviso | Mostrar uma página de erro | O usuário entende o que aconteceu e só precisa entrar de novo |
 
 ## 7. Pendências conhecidas
 
