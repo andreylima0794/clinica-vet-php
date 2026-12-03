@@ -2,12 +2,11 @@
 
 namespace App\Controllers;
 
+use App\Core\ApiException;
 use App\Core\Auth;
 use App\Core\Controller;
-use App\Core\Validator;
 use App\Entities\Tutor;
 use App\Repositories\TutorRepository;
-use App\Validators\TutorValidator;
 
 class TutorController extends Controller
 {
@@ -58,26 +57,21 @@ class TutorController extends Controller
         unset($_SESSION['old'], $_SESSION['erros']);
     }
 
+    /** A validação (CPF, CEP, UF, CPF repetido...) é feita pela API. */
     private function salvar(?int $id): void
     {
-        $dados = Validator::limpar($_POST);
-        $erros = (new TutorValidator($this->tutores))->validar($dados, $id);
+        $dados = $this->dadosDoFormulario();
 
-        if ($erros) {
-            $_SESSION['erros'] = $erros;
-            $_SESSION['old'] = $dados;
-            $this->redirect($id ? "/tutores/editar/{$id}" : '/tutores/novo');
-        }
-
-        $tutor = Tutor::fromArray($dados);
-        $tutor->id = $id;
-
-        if ($id) {
-            $this->tutores->update($tutor);
-            $this->flash('sucesso', 'Tutor atualizado com sucesso.');
-        } else {
-            $this->tutores->create($tutor);
-            $this->flash('sucesso', 'Tutor cadastrado com sucesso.');
+        try {
+            if ($id) {
+                $this->tutores->update($id, $dados);
+                $this->flash('sucesso', 'Tutor atualizado com sucesso.');
+            } else {
+                $this->tutores->create($dados);
+                $this->flash('sucesso', 'Tutor cadastrado com sucesso.');
+            }
+        } catch (ApiException $e) {
+            $this->voltarComErros($e, $dados, $id ? "/tutores/editar/{$id}" : '/tutores/novo');
         }
 
         $this->redirect('/tutores');

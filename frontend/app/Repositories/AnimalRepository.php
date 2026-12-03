@@ -2,47 +2,35 @@
 
 namespace App\Repositories;
 
-use App\Core\Repository;
+use App\Core\ApiRepository;
 use App\Entities\Animal;
 
-class AnimalRepository extends Repository
+/** Animais via API: GET/POST/PUT /api/animais */
+class AnimalRepository extends ApiRepository
 {
-    protected string $tabela = 'animais';
+    protected string $recurso = '/animais';
 
-    protected function paraEntidade(array $linha): Animal
+    /** A API devolve o tutor aninhado; a entidade do T2 espera "tutor_nome". */
+    protected function paraEntidade(array $item): Animal
     {
-        return Animal::fromArray($linha);
+        $item['tutor_nome'] = $item['tutor']['nome'] ?? null;
+
+        return Animal::fromArray($item);
     }
 
     /** @return Animal[] */
     public function all(): array
     {
-        $stmt = $this->db->query(
-            'SELECT animais.*, tutores.nome AS tutor_nome
-             FROM animais
-             JOIN tutores ON tutores.id = animais.tutor_id
-             ORDER BY animais.nome'
-        );
-        return $this->paraEntidades($stmt->fetchAll());
+        return $this->paraEntidades($this->api->get($this->recurso));
     }
 
-    public function create(Animal $animal): int
+    public function create(array $dados): int
     {
-        $stmt = $this->db->prepare(
-            'INSERT INTO animais (tutor_id, nome, especie, raca, data_nascimento, peso)
-             VALUES (:tutor_id, :nome, :especie, :raca, :data_nascimento, :peso)'
-        );
-        $stmt->execute($animal->toArray());
-        return (int) $this->db->lastInsertId();
+        return $this->api->post($this->recurso, $dados)['id'];
     }
 
-    public function update(Animal $animal): void
+    public function update(int $id, array $dados): void
     {
-        $stmt = $this->db->prepare(
-            'UPDATE animais SET tutor_id = :tutor_id, nome = :nome, especie = :especie, raca = :raca,
-             data_nascimento = :data_nascimento, peso = :peso
-             WHERE id = :id'
-        );
-        $stmt->execute($animal->toArray() + ['id' => $animal->id]);
+        $this->api->put("{$this->recurso}/{$id}", $dados);
     }
 }

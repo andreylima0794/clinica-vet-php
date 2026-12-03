@@ -2,9 +2,10 @@
 
 namespace App\Controllers;
 
+use App\Core\ApiClient;
+use App\Core\ApiException;
 use App\Core\Auth;
 use App\Core\Controller;
-use App\Repositories\UsuarioRepository;
 
 class AuthController extends Controller
 {
@@ -18,6 +19,7 @@ class AuthController extends Controller
         unset($_SESSION['old']);
     }
 
+    /** Faz o login na API (POST /api/login) e guarda o token na sessão. */
     public function login(): void
     {
         $email = trim($_POST['email'] ?? '');
@@ -29,20 +31,28 @@ class AuthController extends Controller
             $this->redirect('/login');
         }
 
-        $usuario = (new UsuarioRepository())->findByEmail($email);
-
-        if (!$usuario || !password_verify($senha, $usuario->senha) || !$usuario->ativo) {
-            $this->flash('erro', 'E-mail ou senha inválidos.');
+        try {
+            $resposta = (new ApiClient())->post('/login', ['email' => $email, 'password' => $senha]);
+        } catch (ApiException $e) {
+            // 401: credenciais erradas | 403: usuário inativo | 429: muitas tentativas
+            $this->flash('erro', $e->status === 401 ? 'E-mail ou senha inválidos.' : $e->getMessage());
             $_SESSION['old'] = ['email' => $email];
             $this->redirect('/login');
         }
 
-        Auth::login($usuario);
+        Auth::login($resposta['usuario'], $resposta['token']);
         $this->redirect($this->paginaInicial());
     }
 
+    /** Revoga o token na API (POST /api/logout) e encerra a sessão. */
     public function logout(): void
     {
+        try {
+            (new ApiClient())->post('/logout');
+        } catch (ApiException) {
+            // Token já expirado ou API fora do ar: a sessão local é encerrada mesmo assim.
+        }
+
         Auth::logout();
         $this->redirect('/login');
     }

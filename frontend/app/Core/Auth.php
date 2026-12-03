@@ -2,16 +2,22 @@
 
 namespace App\Core;
 
-use App\Entities\Usuario;
-
+/**
+ * Sessão do usuário no front-end.
+ *
+ * Diferença para o T2: a senha não é mais conferida aqui. O login é feito na
+ * API (POST /api/login), que devolve um token. O token fica guardado na sessão
+ * do PHP e é enviado em todas as requisições seguintes.
+ */
 class Auth
 {
-    public static function login(Usuario $usuario): void
+    public static function login(array $usuario, string $token): void
     {
         session_regenerate_id(true);
-        $_SESSION['usuario_id'] = $usuario->id;
-        $_SESSION['usuario_nome'] = $usuario->nome;
-        $_SESSION['usuario_perfil'] = $usuario->perfil;
+        $_SESSION['api_token'] = $token;
+        $_SESSION['usuario_id'] = $usuario['id'];
+        $_SESSION['usuario_nome'] = $usuario['name'];
+        $_SESSION['usuario_perfil'] = $usuario['perfil'];
     }
 
     public static function logout(): void
@@ -20,9 +26,14 @@ class Auth
         session_destroy();
     }
 
+    public static function token(): ?string
+    {
+        return $_SESSION['api_token'] ?? null;
+    }
+
     public static function check(): bool
     {
-        return isset($_SESSION['usuario_id']);
+        return isset($_SESSION['usuario_id'], $_SESSION['api_token']);
     }
 
     public static function user(): ?array
@@ -46,6 +57,10 @@ class Auth
         }
     }
 
+    /**
+     * Esconde as telas de admin de quem não é admin. A API também bloqueia
+     * (403), então a regra vale mesmo que alguém chame a API direto.
+     */
     public static function requireRole(string $perfil): void
     {
         self::requireLogin();

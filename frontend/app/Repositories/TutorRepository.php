@@ -2,58 +2,33 @@
 
 namespace App\Repositories;
 
-use App\Core\Repository;
+use App\Core\ApiRepository;
 use App\Entities\Tutor;
 
-class TutorRepository extends Repository
+/** Tutores via API: GET/POST/PUT /api/tutores */
+class TutorRepository extends ApiRepository
 {
-    protected string $tabela = 'tutores';
+    protected string $recurso = '/tutores';
 
-    protected function paraEntidade(array $linha): Tutor
+    protected function paraEntidade(array $item): Tutor
     {
-        return Tutor::fromArray($linha);
+        return Tutor::fromArray($item);
     }
 
     /** @return Tutor[] */
     public function all(): array
     {
-        $stmt = $this->db->query('SELECT * FROM tutores ORDER BY nome');
-        return $this->paraEntidades($stmt->fetchAll());
+        return $this->paraEntidades($this->api->get($this->recurso));
     }
 
-    public function cpfExists(string $cpf, ?int $exceptId = null): bool
+    /** Envia os dados como vieram do formulário: quem valida e padroniza é a API. */
+    public function create(array $dados): int
     {
-        $sql = 'SELECT id FROM tutores WHERE cpf = ?';
-        $params = [$cpf];
-
-        if ($exceptId !== null) {
-            $sql .= ' AND id != ?';
-            $params[] = $exceptId;
-        }
-
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
-        return (bool) $stmt->fetch();
+        return $this->api->post($this->recurso, $dados)['id'];
     }
 
-    public function create(Tutor $tutor): int
+    public function update(int $id, array $dados): void
     {
-        $stmt = $this->db->prepare(
-            'INSERT INTO tutores (nome, cpf, telefone, endereco, cep, logradouro, numero, complemento, bairro, cidade, estado)
-             VALUES (:nome, :cpf, :telefone, :endereco, :cep, :logradouro, :numero, :complemento, :bairro, :cidade, :estado)'
-        );
-        $stmt->execute($tutor->toArray());
-        return (int) $this->db->lastInsertId();
-    }
-
-    public function update(Tutor $tutor): void
-    {
-        $stmt = $this->db->prepare(
-            'UPDATE tutores SET nome = :nome, cpf = :cpf, telefone = :telefone, endereco = :endereco, cep = :cep,
-             logradouro = :logradouro, numero = :numero, complemento = :complemento, bairro = :bairro,
-             cidade = :cidade, estado = :estado
-             WHERE id = :id'
-        );
-        $stmt->execute($tutor->toArray() + ['id' => $tutor->id]);
+        $this->api->put("{$this->recurso}/{$id}", $dados);
     }
 }

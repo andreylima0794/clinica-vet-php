@@ -1,10 +1,11 @@
 {
-    "name": "andreylima0794/clinica-vet-php",
-    "description": "Sistema de Gestao de Clinica Veterinaria - Trabalho 2 (PHP 8+)",
+    "name": "andreylima0794/clinica-vet-frontend",
+    "description": "Front-end da Clinica Vet (copia do T2) consumindo a API do Trabalho 3",
     "type": "project",
     "license": "proprietary",
     "require": {
-        "php": ">=8.0",
+        "php": ">=8.1",
+        "ext-curl": "*",
         "monolog/monolog": "^3.12"
     },
     "autoload": {

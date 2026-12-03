@@ -4,6 +4,8 @@ require __DIR__ . '/../vendor/autoload.php';
 
 session_start();
 
+use App\Core\ApiException;
+use App\Core\Auth;
 use App\Core\Router;
 use App\Controllers\AuthController;
 use App\Controllers\UsuarioController;
@@ -19,7 +21,7 @@ if (!is_dir($logDir)) {
     mkdir($logDir, 0777, true);
 }
 
-$logger = new Logger('clinica-vet');
+$logger = new Logger('clinica-vet-frontend');
 $logger->pushHandler(new StreamHandler($logDir . '/app.log', Level::Error));
 
 set_error_handler(function ($severity, $message, $file, $line) {
@@ -27,6 +29,26 @@ set_error_handler(function ($severity, $message, $file, $line) {
 });
 
 set_exception_handler(function (\Throwable $e) use ($logger) {
+    if ($e instanceof ApiException && $e->status === 401) {
+        // Token expirado ou revogado: encerra a sessão e pede um novo login.
+        Auth::logout();
+        session_start();
+        $_SESSION['flash'][] = ['tipo' => 'erro', 'mensagem' => 'Sua sessão expirou. Faça login novamente.'];
+        header('Location: /login');
+        exit;
+    }
+
+    if ($e instanceof ApiException && $e->status === 403) {
+        http_response_code(403);
+        require __DIR__ . '/../app/Views/layout/403.php';
+        exit;
+    }
+
+    // API fora do ar (status 0) ou erro inesperado: registra no log e mostra a página 500.
+    $mensagemErro = $e instanceof ApiException && $e->status === 0
+        ? 'Não foi possível conectar à API. Verifique se ela está rodando.'
+        : null;
+
     $logger->error($e->getMessage(), [
         'file' => $e->getFile(),
         'line' => $e->getLine(),

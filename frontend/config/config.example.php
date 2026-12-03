@@ -1,20 +1,18 @@
 <?php
-// Copie este arquivo para config/config.php e preencha com os dados reais.
+// Copie este arquivo para config/config.php e ajuste o endereço da API.
 // config/config.php NÃO deve ser versionado (já está no .gitignore).
+//
+// Este front-end não acessa o banco de dados: todos os dados vêm da API do
+// Trabalho 3 (pasta api/), que precisa estar rodando.
 
 return [
-    'db' => [
-        'host' => '127.0.0.1',
-        'port' => 3306,
-        'database' => 'clinica_vet',
-        'user' => 'root',
-        'password' => '',
-        'charset' => 'utf8mb4',
+    'api' => [
+        // Endereço da API, incluindo o /api do final.
+        'url' => 'http://127.0.0.1:8000/api',
     ],
 
     'app' => [
         'name' => 'Clínica Vet',
-        'url' => 'http://localhost:8000',
-        'session_name' => 'clinica_vet_session',
+        'url' => 'http://localhost:8080',
     ],
 ];

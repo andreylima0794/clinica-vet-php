@@ -2,9 +2,9 @@
 
 namespace App\Controllers;
 
+use App\Core\ApiException;
 use App\Core\Auth;
 use App\Core\Controller;
-use App\Entities\Usuario;
 use App\Repositories\UsuarioRepository;
 
 class UsuarioController extends Controller
@@ -36,20 +36,20 @@ class UsuarioController extends Controller
     public function store(): void
     {
         Auth::requireRole('admin');
+        $dados = $this->dadosDoFormulario();
 
-        $dados = $this->validar($_POST, exigirSenha: true);
-
-        if ($dados === null) {
-            $this->redirect('/usuarios/novo');
+        try {
+            // Os nomes dos campos da API seguem o padrão do Laravel (name, password...).
+            $this->usuarios->create([
+                'name' => $dados['nome'] ?? '',
+                'email' => $dados['email'] ?? '',
+                'perfil' => $dados['perfil'] ?? '',
+                'password' => $_POST['senha'] ?? '',
+                'password_confirmation' => $_POST['senha_confirmacao'] ?? '',
+            ]);
+        } catch (ApiException $e) {
+            $this->voltarComMensagem($e, $dados, '/usuarios/novo');
         }
-
-        $hash = password_hash($dados['senha'], PASSWORD_DEFAULT);
-        $this->usuarios->create(new Usuario(
-            nome: $dados['nome'],
-            email: $dados['email'],
-            perfil: $dados['perfil'],
-            senha: $hash,
-        ));
 
         $this->flash('sucesso', 'Usuário cadastrado com sucesso.');
         $this->redirect('/usuarios');
@@ -78,19 +78,17 @@ class UsuarioController extends Controller
     {
         Auth::requireRole('admin');
         $id = (int) $id;
+        $dados = $this->dadosDoFormulario();
 
-        $dados = $this->validar($_POST, exigirSenha: false, idAtual: $id);
-
-        if ($dados === null) {
-            $this->redirect("/usuarios/editar/{$id}");
+        try {
+            $this->usuarios->update($id, [
+                'name' => $dados['nome'] ?? '',
+                'email' => $dados['email'] ?? '',
+                'perfil' => $dados['perfil'] ?? '',
+            ]);
+        } catch (ApiException $e) {
+            $this->voltarComMensagem($e, $dados, "/usuarios/editar/{$id}");
         }
-
-        $this->usuarios->update(new Usuario(
-            id: $id,
-            nome: $dados['nome'],
-            email: $dados['email'],
-            perfil: $dados['perfil'],
-        ));
 
         $this->flash('sucesso', 'Usuário atualizado com sucesso.');
         $this->redirect('/usuarios');
@@ -99,54 +97,33 @@ class UsuarioController extends Controller
     public function inativar(string $id): void
     {
         Auth::requireRole('admin');
-        $id = (int) $id;
-        $usuario = $this->usuarios->find($id);
+        $usuario = $this->usuarios->find((int) $id);
 
         if ($usuario) {
-            $this->usuarios->setAtivo($usuario, !$usuario->ativo);
+            try {
+                $this->usuarios->setAtivo($usuario, !$usuario->ativo);
+            } catch (ApiException $e) {
+                // Ex.: o admin tentando inativar a própria conta (a API recusa com 422).
+                $this->flash('erro', $e->getMessage());
+            }
         }
 
         $this->redirect('/usuarios');
     }
 
-    private function validar(array $dados, bool $exigirSenha, ?int $idAtual = null): ?array
+    /**
+     * O formulário de usuários do T2 mostra os erros numa mensagem só (flash),
+     * então as mensagens da API são juntadas num texto.
+     */
+    private function voltarComMensagem(ApiException $e, array $dados, string $formulario): void
     {
-        $nome = trim($dados['nome'] ?? '');
-        $email = trim($dados['email'] ?? '');
-        $perfil = $dados['perfil'] ?? '';
-        $senha = $dados['senha'] ?? '';
-        $confirmacao = $dados['senha_confirmacao'] ?? '';
-
-        $erros = [];
-
-        if ($nome === '') {
-            $erros[] = 'Nome é obrigatório.';
+        if (!$e->ehValidacao()) {
+            throw $e;
         }
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $erros[] = 'E-mail inválido.';
-        } elseif ($this->usuarios->emailExists($email, $idAtual)) {
-            $erros[] = 'Já existe um usuário com esse e-mail.';
-        }
-
-        if (!in_array($perfil, Usuario::PERFIS, true)) {
-            $erros[] = 'Perfil inválido.';
-        }
-
-        if ($exigirSenha) {
-            if (strlen($senha) < 6) {
-                $erros[] = 'A senha deve ter pelo menos 6 caracteres.';
-            } elseif ($senha !== $confirmacao) {
-                $erros[] = 'As senhas não coincidem.';
-            }
-        }
-
-        if ($erros) {
-            $this->flash('erro', implode(' ', $erros));
-            $_SESSION['old'] = $dados;
-            return null;
-        }
-
-        return compact('nome', 'email', 'perfil', 'senha');
+        $this->flash('erro', $e->mensagens());
+        unset($dados['senha'], $dados['senha_confirmacao']);
+        $_SESSION['old'] = $dados;
+        $this->redirect($formulario);
     }
 }

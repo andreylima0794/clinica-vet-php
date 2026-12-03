@@ -2,13 +2,12 @@
 
 namespace App\Controllers;
 
+use App\Core\ApiException;
 use App\Core\Auth;
 use App\Core\Controller;
-use App\Core\Validator;
 use App\Entities\Consulta;
 use App\Repositories\AnimalRepository;
 use App\Repositories\ConsultaRepository;
-use App\Validators\ConsultaValidator;
 
 class ConsultaController extends Controller
 {
@@ -32,8 +31,19 @@ class ConsultaController extends Controller
             'data_fim' => $_GET['data_fim'] ?? '',
         ];
 
+        try {
+            $consultas = $this->consultas->all($filtros);
+        } catch (ApiException $e) {
+            if (!$e->ehValidacao()) {
+                throw $e;
+            }
+            // Filtro recusado pela API (ex.: data final antes da inicial)
+            $this->flash('erro', $e->mensagens());
+            $consultas = [];
+        }
+
         $this->render('consultas/index', [
-            'consultas' => $this->consultas->all($filtros),
+            'consultas' => $consultas,
             'veterinarios' => $this->consultas->veterinarios(),
             'filtros' => $filtros,
         ]);
@@ -75,26 +85,33 @@ class ConsultaController extends Controller
         unset($_SESSION['old'], $_SESSION['erros']);
     }
 
+    /**
+     * O formulário tem data e hora separadas; a API recebe "data_hora" (AAAA-MM-DD HH:MM).
+     * A validação (horário duplicado, consulta no passado, veterinário ativo) é feita pela API.
+     */
     private function salvar(?int $id): void
     {
-        $dados = Validator::limpar($_POST);
-        $erros = (new ConsultaValidator($this->consultas, $this->animais))->validar($dados, $id);
+        $dados = $this->dadosDoFormulario();
 
-        if ($erros) {
-            $_SESSION['erros'] = $erros;
-            $_SESSION['old'] = $dados;
-            $this->redirect($id ? "/consultas/editar/{$id}" : '/consultas/novo');
-        }
+        $payload = [
+            'animal_id' => $dados['animal_id'] ?? '',
+            'veterinario_id' => $dados['veterinario_id'] ?? '',
+            'data_hora' => trim(($dados['data'] ?? '') . ' ' . ($dados['hora'] ?? '')),
+            'status' => $dados['status'] ?? Consulta::STATUS_AGENDADA,
+            'observacoes' => $dados['observacoes'] ?? '',
+        ];
 
-        $consulta = Consulta::fromArray($dados);
-        $consulta->id = $id;
-
-        if ($id) {
-            $this->consultas->update($consulta);
-            $this->flash('sucesso', 'Consulta atualizada com sucesso.');
-        } else {
-            $this->consultas->create($consulta);
-            $this->flash('sucesso', 'Consulta agendada com sucesso.');
+        try {
+            if ($id) {
+                $this->consultas->update($id, $payload);
+                $this->flash('sucesso', 'Consulta atualizada com sucesso.');
+            } else {
+                $this->consultas->create($payload);
+                $this->flash('sucesso', 'Consulta agendada com sucesso.');
+            }
+        } catch (ApiException $e) {
+            // O erro de "data_hora" aparece embaixo do campo de data do formulário.
+            $this->voltarComErros($e, $dados, $id ? "/consultas/editar/{$id}" : '/consultas/novo', ['data_hora' => 'data']);
         }
 
         $this->redirect('/consultas');

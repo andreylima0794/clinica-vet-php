@@ -25,12 +25,12 @@
     </div>
     <?php if (!$usuario): ?>
         <div class="mb-3">
-            <label class="form-label">Senha</label>
-            <input type="password" name="senha" class="form-control" required minlength="6">
+            <label class="form-label">Senha <small class="text-muted">(mínimo 8 caracteres, com letras e números)</small></label>
+            <input type="password" name="senha" class="form-control" required minlength="8">
         </div>
         <div class="mb-3">
             <label class="form-label">Confirmar senha</label>
-            <input type="password" name="senha_confirmacao" class="form-control" required minlength="6">
+            <input type="password" name="senha_confirmacao" class="form-control" required minlength="8">
         </div>
     <?php endif; ?>
     <button type="submit" class="btn btn-primary">Salvar</button>

@@ -2,13 +2,12 @@
 
 namespace App\Controllers;
 
+use App\Core\ApiException;
 use App\Core\Auth;
 use App\Core\Controller;
-use App\Core\Validator;
 use App\Entities\Animal;
 use App\Repositories\AnimalRepository;
 use App\Repositories\TutorRepository;
-use App\Validators\AnimalValidator;
 
 class AnimalController extends Controller
 {
@@ -62,26 +61,21 @@ class AnimalController extends Controller
         unset($_SESSION['old'], $_SESSION['erros']);
     }
 
+    /** A validação (tutor existente, peso positivo, nascimento não futuro) é feita pela API. */
     private function salvar(?int $id): void
     {
-        $dados = Validator::limpar($_POST);
-        $erros = (new AnimalValidator($this->tutores))->validar($dados);
+        $dados = $this->dadosDoFormulario();
 
-        if ($erros) {
-            $_SESSION['erros'] = $erros;
-            $_SESSION['old'] = $dados;
-            $this->redirect($id ? "/animais/editar/{$id}" : '/animais/novo');
-        }
-
-        $animal = Animal::fromArray($dados);
-        $animal->id = $id;
-
-        if ($id) {
-            $this->animais->update($animal);
-            $this->flash('sucesso', 'Animal atualizado com sucesso.');
-        } else {
-            $this->animais->create($animal);
-            $this->flash('sucesso', 'Animal cadastrado com sucesso.');
+        try {
+            if ($id) {
+                $this->animais->update($id, $dados);
+                $this->flash('sucesso', 'Animal atualizado com sucesso.');
+            } else {
+                $this->animais->create($dados);
+                $this->flash('sucesso', 'Animal cadastrado com sucesso.');
+            }
+        } catch (ApiException $e) {
+            $this->voltarComErros($e, $dados, $id ? "/animais/editar/{$id}" : '/animais/novo');
         }
 
         $this->redirect('/animais');
