@@ -45,6 +45,30 @@ do valor de `token` (ou de `token_admin`) em **Base Environment**.
 
 > O login aceita no máximo 5 tentativas por minuto. Se receber 429, aguarde um minuto.
 
+## Se a coleção falhar logo após importar
+
+Versões recentes do Insomnia (testado na 13.5) podem importar a coleção com o ambiente vazio e
+trocar os IDs das requisições. Os sintomas e a correção:
+
+| Mensagem no Insomnia | Causa | Como corrigir |
+|---|---|---|
+| `Failed to render environment variables: base_url` ou `Couldn't resolve host name` | O **Base Environment** veio vazio | Em **Base Environment → lápis (editar)**, cole o JSON abaixo |
+| `Could not find request req_login` (ou `req_login_admin`) | O Insomnia deu IDs novos às requisições, e o ambiente aponta para os antigos | No **Base Environment**, em *Table View*, clique no valor de `token` e escolha a requisição **01. Login (gera o token)**; em `token_admin`, escolha **01. Login como admin** |
+
+JSON do **Base Environment** (cole no modo JSON, no lugar do conteúdo atual):
+
+```json
+{
+  "base_url": "http://localhost:8000/api",
+  "token": "",
+  "token_admin": ""
+}
+```
+
+Com `token` e `token_admin` vazios, depois de rodar cada login copie o `data.token` da resposta e
+cole no valor da variável correspondente. Ou troque o valor por uma tag de resposta (*Response → Body
+Attribute*, filtro `$.data.token`) apontando para a requisição de login, como descrito na tabela acima.
+
 ## Dados de exemplo (seeders)
 
 | Tabela | IDs | Observação |

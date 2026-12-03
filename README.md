@@ -59,7 +59,9 @@ O trabalho foi feito em branches separadas (`Andrey` e `Davi`) e integrado na `m
   simultâneas para o mesmo veterinário e horário poderiam passar, porque o banco não tem índice único
   para isso (consultas canceladas precisam poder repetir o horário).
 - **Coleção do Insomnia:** usa os IDs dos dados de exemplo, então deve ser executada com o banco
-  recém-criado (`php artisan migrate:fresh --seed`) e na ordem indicada.
+  recém-criado (`php artisan migrate:fresh --seed`) e na ordem indicada. Em versões recentes do
+  Insomnia a importação pode trazer o ambiente vazio ou trocar os IDs das requisições de login; os
+  sintomas e a correção estão em [api/tests-http/README.md](api/tests-http/README.md#se-a-coleção-falhar-logo-após-importar).
 - **Bugs conhecidos:** nenhum até a entrega. O único encontrado (horário duplicado não detectado no
   SQLite por causa do formato da data) foi corrigido no commit `13fb2e6`.
 
