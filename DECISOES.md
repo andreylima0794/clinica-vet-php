@@ -80,6 +80,7 @@ foi construída do zero, reaproveitando do T2:
 | Exigir PHP 8.4+ no `composer.json` e na documentação | Regerar o `composer.lock` para PHP 8.3 | O lock já trava Laravel 13.45 e Symfony 8, que pedem PHP 8.4.1; declarar a versão certa evita que a instalação falhe sem explicação |
 | Raiz `/` responde em JSON e a view `welcome` foi removida | Manter a página padrão do Laravel | O projeto é somente API: nenhuma rota devolve HTML |
 | Coleção do Insomnia com uma pasta de usuários e sessão, usando um token de admin separado (`token_admin`) | Testar usuários só no PHPUnit | A lista de testes no cliente HTTP passa a cobrir todas as rotas, inclusive `/me`, `/logout` e o 403 por perfil |
+| Validar os filtros das listagens (trait `ValidaFiltros`) | Usar os filtros como chegam na query string | Um filtro enviado como lista (ex.: `?nome[]=a`) causava erro 500; agora responde 422 no formato padrão, com a mensagem do filtro inválido |
 
 ## 7. Pendências conhecidas
 
