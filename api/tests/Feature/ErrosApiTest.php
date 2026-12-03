@@ -24,6 +24,14 @@ class ErrosApiTest extends TestCase
             ->assertHeader('Content-Type', 'application/json');
     }
 
+    public function test_raiz_do_site_responde_json_e_nao_html(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJson(['status' => 'success']);
+    }
+
     public function test_metodo_nao_permitido_retorna_405_em_json(): void
     {
         $this->deleteJson('/api/me')
