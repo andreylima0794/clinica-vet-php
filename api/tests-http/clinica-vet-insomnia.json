@@ -1,7 +1,7 @@
 {
   "_type": "export",
   "__export_format": 4,
-  "__export_date": "2026-12-01T23:30:00.000Z",
+  "__export_date": "2026-12-03T16:30:00.000Z",
   "__export_source": "insomnia.desktop.app:v10.3.0",
   "resources": [
     {
@@ -9,7 +9,7 @@
       "_type": "workspace",
       "parentId": null,
       "name": "Clínica Vet API (T3)",
-      "description": "Testes da API da Clínica Vet: tutores, animais e consultas.",
+      "description": "Testes da API da Clínica Vet: autenticação, tutores, animais, consultas e usuários.",
       "scope": "collection"
     },
     {
@@ -19,12 +19,14 @@
       "name": "Base Environment",
       "data": {
         "base_url": "http://localhost:8000/api",
-        "token": "{% response 'body', 'req_login', 'b64::JC5kYXRhLnRva2Vu::46b', 'when-expired', 60 %}"
+        "token": "{% response 'body', 'req_login', 'b64::JC5kYXRhLnRva2Vu::46b', 'when-expired', 60 %}",
+        "token_admin": "{% response 'body', 'req_login_admin', 'b64::JC5kYXRhLnRva2Vu::46b', 'no-history', 60 %}"
       },
       "dataPropertyOrder": {
         "&": [
           "base_url",
-          "token"
+          "token",
+          "token_admin"
         ]
       },
       "isPrivate": false,
@@ -1140,6 +1142,459 @@
         "token": "{{ _.token }}"
       },
       "metaSortKey": 43,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_login_errado",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "03. Login com senha errada",
+      "description": "Esperado: 401 Credenciais inválidas. (mesma mensagem para e-mail inexistente)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"atendente@clinica.test\",\n  \"password\": \"senhaerrada1\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 3.5,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "fld_usuarios",
+      "_type": "request_group",
+      "parentId": "wrk_clinica_vet_t3",
+      "name": "4. Usuários e sessão",
+      "description": "Rode na ordem. A 01 faz login como admin e preenche token_admin. A 15 (logout) revoga esse token: para repetir a pasta, rode a 01 de novo.",
+      "environment": {},
+      "metaSortKey": 45
+    },
+    {
+      "_id": "req_login_admin",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "01. Login como admin",
+      "description": "Esperado: 200 com `data.token` e `data.usuario.perfil` = admin (sem o campo password)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@clinica.test\",\n  \"password\": \"senha1234\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 46,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_me",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "02. Quem sou eu (GET /me)",
+      "description": "Esperado: 200, dados do admin",
+      "method": "GET",
+      "url": "{{ _.base_url }}/me",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 47,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_vets",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "03. Listar veterinários (como atendente)",
+      "description": "Esperado: 200, os 2 veterinários ativos (qualquer usuário autenticado pode)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/veterinarios",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 48,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_403",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "04. Atendente tenta listar usuários",
+      "description": "Esperado: 403 Você não tem permissão para esta ação.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/usuarios",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 49,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_listar",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "05. Listar usuários (admin)",
+      "description": "Esperado: 200, 4 usuários",
+      "method": "GET",
+      "url": "{{ _.base_url }}/usuarios",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 50,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_filtro",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "06. Filtrar por perfil",
+      "description": "Esperado: 200, só os veterinários",
+      "method": "GET",
+      "url": "{{ _.base_url }}/usuarios?perfil=veterinario",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 51,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_criar",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "07. Criar usuário (válido)",
+      "description": "Esperado: 201, usuário id 5; a senha não aparece na resposta",
+      "method": "POST",
+      "url": "{{ _.base_url }}/usuarios",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Paula Mendes\",\n  \"email\": \"paula@clinica.test\",\n  \"password\": \"senha2026\",\n  \"password_confirmation\": \"senha2026\",\n  \"perfil\": \"veterinario\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 52,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_invalido",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "08. Criar com e-mail repetido e senha fraca",
+      "description": "Esperado: 422, erros em email, password e perfil",
+      "method": "POST",
+      "url": "{{ _.base_url }}/usuarios",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Outro\",\n  \"email\": \"admin@clinica.test\",\n  \"password\": \"123\",\n  \"password_confirmation\": \"123\",\n  \"perfil\": \"gerente\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 53,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_mostrar",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "09. Mostrar usuário",
+      "description": "Esperado: 200, Paula Mendes",
+      "method": "GET",
+      "url": "{{ _.base_url }}/usuarios/5",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 54,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_atualizar",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "10. Atualizar perfil (parcial)",
+      "description": "Esperado: 200, perfil atendente; os outros campos não mudam",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/usuarios/5",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"perfil\": \"atendente\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 55,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_inativar",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "11. Inativar usuário",
+      "description": "Esperado: 200, ativo false; os tokens dele são revogados",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/usuarios/5",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"ativo\": false\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 56,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_auto_excluir",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "12. Admin tenta excluir a própria conta",
+      "description": "Esperado: 422, não pode excluir a própria conta",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/usuarios/1",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 57,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_excluir",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "13. Excluir usuário",
+      "description": "Esperado: 200; exclusão lógica (deleted_at preenchido)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/usuarios/5",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 58,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_404",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "14. Mostrar usuário inexistente",
+      "description": "Esperado: 404 Recurso não encontrado.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/usuarios/999",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 59,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_logout",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "15. Logout",
+      "description": "Esperado: 200; o token do admin é revogado",
+      "method": "POST",
+      "url": "{{ _.base_url }}/logout",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 60,
+      "isPrivate": false,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_u_me_revogado",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "16. /me com o token revogado",
+      "description": "Esperado: 401 Não autenticado (rode logo depois da 15)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/me",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 61,
       "isPrivate": false,
       "settingEncodeUrl": true
     }

@@ -1,7 +1,8 @@
 # Testes HTTP — Insomnia
 
-Coleção com **39 requisições** cobrindo login, tutores, animais e consultas:
-casos de sucesso e casos de erro (validação 422, conflito 409, não encontrado 404 e sem token 401).
+Coleção com **56 requisições** cobrindo autenticação, tutores, animais, consultas e usuários:
+casos de sucesso e casos de erro (validação 422, conflito 409, não encontrado 404, sem token 401
+e sem permissão 403).
 
 - Arquivo: `clinica-vet-insomnia.json` (exportação do Insomnia, formato v4)
 - Cliente usado: [Insomnia](https://insomnia.rest)
@@ -23,19 +24,26 @@ php artisan serve
 
 1. Abra o Insomnia e clique em **Import** (ou menu **Application → Import**).
 2. Escolha **File** e selecione `api/tests-http/clinica-vet-insomnia.json`.
-3. A coleção **Clínica Vet API (T3)** aparece com as pastas *0. Autenticação*, *1. Tutores*, *2. Animais* e *3. Consultas*.
+3. A coleção **Clínica Vet API (T3)** aparece com as pastas *0. Autenticação*, *1. Tutores*, *2. Animais*,
+   *3. Consultas* e *4. Usuários e sessão*.
 
 ## Como usar
 
-1. Rode primeiro **0. Autenticação → 01. Login**. O token da resposta é usado automaticamente
-   por todas as outras requisições (variável `token` do ambiente).
-2. Rode as requisições na ordem em que aparecem: cada uma tem na descrição o resultado esperado.
+1. Rode primeiro **0. Autenticação → 01. Login** (usuário atendente). O token da resposta é usado
+   automaticamente pelas pastas 0 a 3 (variável `token` do ambiente).
+2. Na pasta **4. Usuários e sessão**, rode primeiro a **01. Login como admin**: ela preenche a variável
+   `token_admin`, usada pelas rotas de usuários (exclusivas do perfil admin).
+3. Rode as requisições na ordem em que aparecem: cada uma tem na descrição o resultado esperado.
+4. A **15. Logout** revoga o token do admin, e a 16 confirma que ele não vale mais (401).
+   Para repetir a pasta 4, rode de novo a **01. Login como admin**.
 
 Se a API não estiver em `http://localhost:8000`, altere `base_url` em **Base Environment**
 (ícone de engrenagem ao lado do nome do ambiente).
 
 Se o token não for preenchido sozinho, copie o `data.token` da resposta do login e cole no lugar
-do valor de `token` em **Base Environment**.
+do valor de `token` (ou de `token_admin`) em **Base Environment**.
+
+> O login aceita no máximo 5 tentativas por minuto. Se receber 429, aguarde um minuto.
 
 ## Dados de exemplo (seeders)
 
@@ -57,6 +65,7 @@ Base: `http://localhost:8000/api`.
 |---|---|---|---|---|
 | 1 | Login (gera o token) | `POST /login` | `{"email": "atendente@clinica.test", "password": "senha1234"}` | 200 com `data.token` |
 | 2 | Listar tutores SEM token | `GET /tutores` | — | 401 Não autenticado |
+| 3 | Login com senha errada | `POST /login` | `{"email": "atendente@clinica.test", "password": "senhaerrada1"}` | 401 Credenciais inválidas. |
 
 ### 1. Tutores
 
@@ -110,10 +119,35 @@ Base: `http://localhost:8000/api`.
 | 14 | Excluir consulta | `DELETE /consultas/6` | — | 200 |
 | 15 | Mostrar consulta inexistente | `GET /consultas/999` | — | 404 |
 
+### 4. Usuários e sessão
+
+As requisições 02 e 05 a 16 usam o token do admin (`token_admin`); a 03 e a 04 usam o do atendente.
+
+| # | Requisição | Método e rota | Corpo (JSON) | Esperado |
+|---|---|---|---|---|
+| 1 | Login como admin | `POST /login` | `{"email": "admin@clinica.test", "password": "senha1234"}` | 200 com `data.token`, sem o campo `password` |
+| 2 | Quem sou eu | `GET /me` | — | 200, dados do admin |
+| 3 | Listar veterinários (atendente) | `GET /veterinarios` | — | 200, os 2 veterinários ativos |
+| 4 | Atendente tenta listar usuários | `GET /usuarios` | — | 403 sem permissão |
+| 5 | Listar usuários | `GET /usuarios` | — | 200, 4 usuários |
+| 6 | Filtrar por perfil | `GET /usuarios?perfil=veterinario` | — | 200, só os veterinários |
+| 7 | Criar usuário (válido) | `POST /usuarios` | `{"name": "Paula Mendes", "email": "paula@clinica.test", "password": "senha2026", "password_confirmation": "senha2026", "perfil": "veterinario"}` | 201, id 5, sem a senha na resposta |
+| 8 | Criar com dados inválidos | `POST /usuarios` | `{"name": "Outro", "email": "admin@clinica.test", "password": "123", "password_confirmation": "123", "perfil": "gerente"}` | 422, erros em email, password e perfil |
+| 9 | Mostrar usuário | `GET /usuarios/5` | — | 200, Paula Mendes |
+| 10 | Atualizar perfil (parcial) | `PUT /usuarios/5` | `{"perfil": "atendente"}` | 200, só o perfil muda |
+| 11 | Inativar usuário | `PUT /usuarios/5` | `{"ativo": false}` | 200, tokens do usuário revogados |
+| 12 | Admin tenta excluir a própria conta | `DELETE /usuarios/1` | — | 422 |
+| 13 | Excluir usuário | `DELETE /usuarios/5` | — | 200, exclusão lógica (soft delete) |
+| 14 | Mostrar usuário inexistente | `GET /usuarios/999` | — | 404 |
+| 15 | Logout | `POST /logout` | — | 200, token revogado |
+| 16 | `/me` com o token revogado | `GET /me` | — | 401 |
+
 ## Testes automatizados (PHPUnit)
 
 Os mesmos cenários também são testados em PHP, sem precisar do Insomnia:
 
 ```bash
-php artisan test --filter="Tutor|Animal|Consulta|RotasProtegidas"
+php artisan test
 ```
+
+Para rodar só uma parte: `php artisan test --filter="Tutor|Animal|Consulta|RotasProtegidas"`.
