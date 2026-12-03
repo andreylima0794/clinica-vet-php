@@ -20,7 +20,7 @@ Usa o mesmo tema dos Trabalhos 1 e 2: usuários, tutores, animais e consultas.
   [api/tests-http/clinica-vet-insomnia.json](api/tests-http/clinica-vet-insomnia.json), com as
   instruções de importação e a lista de testes (rotas, dados e resultado esperado) em
   [api/tests-http/README.md](api/tests-http/README.md).
-- **Testes automatizados:** `php artisan test` dentro de `api/` (54 testes).
+- **Testes automatizados:** `php artisan test` dentro de `api/` (57 testes).
 - **Decisões técnicas:** registradas em [DECISOES.md](DECISOES.md), com as alternativas e o motivo de cada uma.
 
 ### Como os requisitos foram atendidos

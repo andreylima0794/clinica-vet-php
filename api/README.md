@@ -182,9 +182,9 @@ Os testes usam SQLite em memória e não alteram o banco MySQL:
 php artisan test
 ```
 
-São 54 testes em `tests/Feature/`, cobrindo login, logout, token expirado, limite de tentativas,
+São 57 testes em `tests/Feature/`, cobrindo login, logout, token expirado, limite de tentativas,
 permissões por perfil (401/403), CRUD e validações de usuários, tutores, animais e consultas (422),
-conflito de horário, bloqueios de exclusão (409), exclusão lógica e o formato padrão dos erros.
+conflito de horário, bloqueios de exclusão (409), exclusão lógica, filtros inválidos (422) e o formato padrão dos erros.
 
 ## Estrutura principal
 
