@@ -77,6 +77,17 @@ foi construída do zero, reaproveitando do T2:
 | Login de usuário inativo responde 403, só depois de a senha conferir | Mesma mensagem de credenciais inválidas | Informa o motivo apenas a quem provou ser o dono da conta |
 | Senha com no mínimo 8 caracteres, contendo letras e números | Apenas tamanho mínimo | Senhas mais difíceis de adivinhar |
 | JSON com acentos sem escape (`JSON_UNESCAPED_UNICODE`) | Padrão do PHP (`ã`) | Respostas legíveis no cliente HTTP e na apresentação |
+| Exigir PHP 8.4+ no `composer.json` e na documentação | Regerar o `composer.lock` para PHP 8.3 | O lock já trava Laravel 13.45 e Symfony 8, que pedem PHP 8.4.1; declarar a versão certa evita que a instalação falhe sem explicação |
+| Raiz `/` responde em JSON e a view `welcome` foi removida | Manter a página padrão do Laravel | O projeto é somente API: nenhuma rota devolve HTML |
+| Coleção do Insomnia com uma pasta de usuários e sessão, usando um token de admin separado (`token_admin`) | Testar usuários só no PHPUnit | A lista de testes no cliente HTTP passa a cobrir todas as rotas, inclusive `/me`, `/logout` e o 403 por perfil |
+
+## 7. Pendências conhecidas
+
+| Ponto | Situação |
+|---|---|
+| Listagens sem paginação | Aceitável para o volume de uma clínica; seria trocar `get()` por `paginate()` |
+| Conflito de horário verificado só na validação | Duas requisições simultâneas poderiam passar; um índice único não serve porque consultas canceladas liberam o horário |
+| Tutores, animais e consultas liberados para qualquer perfil | Escolha do grupo: o atendente e o veterinário também trabalham com esses cadastros |
 
 Novas decisões tomadas durante o desenvolvimento devem ser acrescentadas neste documento,
 no mesmo formato (decisão, alternativas, motivo).
