@@ -7,6 +7,7 @@ use App\Http\Requests\Tutor\StoreTutorRequest;
 use App\Http\Requests\Tutor\UpdateTutorRequest;
 use App\Models\Tutor;
 use App\Traits\ApiResponse;
+use App\Traits\ValidaFiltros;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,13 +19,18 @@ use Illuminate\Http\Request;
  */
 class TutorController extends Controller
 {
-    use ApiResponse;
+    use ApiResponse, ValidaFiltros;
 
     /**
      * GET /api/tutores?nome=&cpf=
      */
     public function index(Request $request): JsonResponse
     {
+        $this->validarFiltros($request, [
+            'nome' => ['nullable', 'string', 'max:150'],
+            'cpf' => ['nullable', 'string', 'max:14'],
+        ]);
+
         $tutores = Tutor::query()
             ->withCount('animais')   // acrescenta "animais_count" em cada tutor
             ->when($request->filled('nome'), fn ($q) => $q->where('nome', 'like', '%'.$request->nome.'%'))

@@ -7,6 +7,7 @@ use App\Http\Requests\Animal\StoreAnimalRequest;
 use App\Http\Requests\Animal\UpdateAnimalRequest;
 use App\Models\Animal;
 use App\Traits\ApiResponse;
+use App\Traits\ValidaFiltros;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,13 +16,19 @@ use Illuminate\Http\Request;
  */
 class AnimalController extends Controller
 {
-    use ApiResponse;
+    use ApiResponse, ValidaFiltros;
 
     /**
      * GET /api/animais?nome=&especie=&tutor_id=
      */
     public function index(Request $request): JsonResponse
     {
+        $this->validarFiltros($request, [
+            'nome' => ['nullable', 'string', 'max:100'],
+            'especie' => ['nullable', 'string', 'max:50'],
+            'tutor_id' => ['nullable', 'integer'],
+        ]);
+
         $animais = Animal::query()
             ->with('tutor')   // carrega o tutor de cada animal junto
             ->when($request->filled('nome'), fn ($q) => $q->where('nome', 'like', '%'.$request->nome.'%'))

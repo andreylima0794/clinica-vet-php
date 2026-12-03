@@ -7,21 +7,29 @@ use App\Http\Requests\Usuario\StoreUsuarioRequest;
 use App\Http\Requests\Usuario\UpdateUsuarioRequest;
 use App\Models\User;
 use App\Traits\ApiResponse;
+use App\Traits\ValidaFiltros;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * CRUD de usuários do sistema. Todas as rotas exigem perfil admin.
  */
 class UsuarioController extends Controller
 {
-    use ApiResponse;
+    use ApiResponse, ValidaFiltros;
 
     /**
      * GET /api/usuarios?nome=&perfil=&ativo=
      */
     public function index(Request $request): JsonResponse
     {
+        $this->validarFiltros($request, [
+            'nome' => ['nullable', 'string', 'max:150'],
+            'perfil' => ['nullable', Rule::in(User::PERFIS)],
+            'ativo' => ['nullable', 'in:0,1,true,false'],
+        ]);
+
         $usuarios = User::query()
             ->when($request->filled('nome'), fn ($q) => $q->where('name', 'like', '%'.$request->nome.'%'))
             ->when($request->filled('perfil'), fn ($q) => $q->where('perfil', $request->perfil))
