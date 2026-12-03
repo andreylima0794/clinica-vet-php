@@ -22,6 +22,9 @@ Usa o mesmo tema dos Trabalhos 1 e 2: usuários, tutores, animais e consultas.
   [api/tests-http/README.md](api/tests-http/README.md).
 - **Testes automatizados:** `php artisan test` dentro de `api/` (57 testes).
 - **Decisões técnicas:** registradas em [DECISOES.md](DECISOES.md), com as alternativas e o motivo de cada uma.
+- **Front-end consumindo a API:** na pasta [`frontend/`](frontend/), uma cópia do site do T2 que não
+  acessa o banco e faz tudo pela API, com o token do Sanctum. Permite testar a API pelo navegador.
+  Instalação e funcionamento em [frontend/README.md](frontend/README.md). O site original do T2 não foi alterado.
 
 ### Como os requisitos foram atendidos
 
